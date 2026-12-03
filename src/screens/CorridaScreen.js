@@ -25,7 +25,7 @@ export default function CorridaScreen({ navigation }) {
   const [customGoal, setCustomGoal] = useState('');
   const [customOpen, setCustomOpen] = useState(false);
   const [permission, setPermission] = useState(false);
-  const [region, setRegion] = useState(null);
+  const [region, setRegion] = useState(DEFAULT_REGION);
   const [track, setTrack] = useState([]);
   const [distance, setDistance] = useState(0);
   const [seconds, setSeconds] = useState(0);
@@ -49,8 +49,31 @@ export default function CorridaScreen({ navigation }) {
     return () => clearInterval(timer);
   }, [running]);
 
-  useEffect(() => () => {
-    if (watcher.current) watcher.current.remove();
+  // Mostra o mapa assim que a tela abre e tenta localizar o atleta.
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        let result = await Location.getForegroundPermissionsAsync();
+        if (result.status !== 'granted') {
+          result = await Location.requestForegroundPermissionsAsync();
+        }
+        if (!active || result.status !== 'granted') return;
+        setPermission(true);
+        const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+        if (!active) return;
+        const point = { latitude: position.coords.latitude, longitude: position.coords.longitude };
+        const nextRegion = { ...point, latitudeDelta: 0.012, longitudeDelta: 0.012 };
+        setRegion(nextRegion);
+        mapRef.current?.animateToRegion(nextRegion, 700);
+      } catch (error) {
+        // O mapa continua visível na região inicial mesmo sem GPS.
+      }
+    })();
+    return () => {
+      active = false;
+      if (watcher.current) watcher.current.remove();
+    };
   }, []);
 
   const formatTime = value => {
@@ -197,15 +220,23 @@ export default function CorridaScreen({ navigation }) {
       {mode==='Modo livre' && !running ? <Panel><Text style={{ color:C.text, fontSize:17, fontWeight:'900' }}>Modo livre</Text><Text style={{ color:C.muted, fontSize:12, marginTop:6 }}>Corra no seu ritmo. Você decide quando terminar.</Text></Panel> : null}
 
       <View style={{ borderRadius:20, overflow:'hidden', borderWidth:1, borderColor:'#493064', marginBottom:14, backgroundColor:'#15121E' }}>
-        {permission && region ? <MapView ref={mapRef} style={{ width:'100%', height:270 }} initialRegion={region} region={region} showsUserLocation followsUserLocation={running} showsMyLocationButton showsCompass>
+        <MapView
+          ref={mapRef}
+          style={{ width:'100%', height:270 }}
+          initialRegion={DEFAULT_REGION}
+          region={region}
+          showsUserLocation={permission}
+          followsUserLocation={running}
+          showsMyLocationButton={permission}
+          showsCompass
+          onMapReady={() => {
+            if (region && permission) mapRef.current?.animateToRegion(region, 500);
+          }}
+        >
           {track.length>1 ? <Polyline coordinates={track} strokeColor="#A855F7" strokeWidth={5}/> : null}
           {track.length>0 ? <Marker coordinate={track[0]} title="Início da corrida" pinColor="#42D392"/> : null}
           {track.length>1 && !running ? <Marker coordinate={track[track.length-1]} title="Fim da corrida" pinColor="#A855F7"/> : null}
-        </MapView> : <View style={{ height:210, alignItems:'center', justifyContent:'center', padding:24, backgroundColor:'#171222' }}>
-          <Text style={{ color:C.purple, fontSize:34, marginBottom:8 }}>⌖</Text>
-          <Text style={{ color:'#fff', fontSize:16, fontWeight:'900' }}>Seu percurso no mapa</Text>
-          <Text style={{ color:C.muted, fontSize:11, textAlign:'center', lineHeight:17, marginTop:6 }}>Ative sua localização ao começar a corrida para acompanhar sua posição e desenhar o caminho percorrido.</Text>
-        </View>}
+        </MapView>
         <View style={{ padding:18, alignItems:'center' }}>
           <Text style={{ color:C.muted, fontSize:10, fontWeight:'900', letterSpacing:1 }}>DISTÂNCIA PERCORRIDA</Text>
           <Text style={{ color:'#fff', fontSize:43, fontWeight:'900', marginTop:3 }}>{kmText(distance)} <Text style={{ fontSize:17, color:C.purple }}>km</Text></Text>

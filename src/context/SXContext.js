@@ -11,6 +11,7 @@ export function SXProvider({ children }) {
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [ready, setReady] = useState(false);
+  const [loadedUserId, setLoadedUserId] = useState(null);
 
   useEffect(() => {
     if (!supabase) { setAuthLoading(false); return undefined; }
@@ -40,6 +41,7 @@ export function SXProvider({ children }) {
     setReady(false);
     if (!userId) {
       setData(initial);
+      setLoadedUserId(null);
       setReady(true);
       return () => { active = false; };
     }
@@ -57,13 +59,13 @@ export function SXProvider({ children }) {
         });
       })
       .catch(() => { if (active) setData(initial); })
-      .finally(() => { if (active) setReady(true); });
+      .finally(() => { if (active) { setLoadedUserId(userId); setReady(true); } });
     return () => { active = false; };
   }, [userId]);
 
   useEffect(() => {
-    if (ready && userId) AsyncStorage.setItem('@sxfit:state:v2:' + userId, JSON.stringify(data)).catch(() => {});
-  }, [data, ready, userId]);
+    if (ready && userId && loadedUserId === userId) AsyncStorage.setItem('@sxfit:state:v2:' + userId, JSON.stringify(data)).catch(() => {});
+  }, [data, ready, userId, loadedUserId]);
 
   const requireAuth = () => {
     if (!supabase) throw new Error('O serviço de contas ainda não foi configurado. Configure as variáveis do Supabase antes de continuar.');

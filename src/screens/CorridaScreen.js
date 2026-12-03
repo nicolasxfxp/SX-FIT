@@ -109,6 +109,9 @@ export default function CorridaScreen({ navigation }) {
           setDistance(nextDistance);
           setRegion(old => old ? { ...old, ...point } : { ...point, latitudeDelta: 0.008, longitudeDelta: 0.008 });
           mapRef.current?.animateToRegion({ ...point, latitudeDelta: 0.008, longitudeDelta: 0.008 }, 500);
+          if (mode === 'Por meta' && target > 0 && nextDistance >= target) {
+            finishRun(true);
+          }
         }
       );
     } catch (error) {
@@ -118,8 +121,8 @@ export default function CorridaScreen({ navigation }) {
     }
   };
 
-  const finishRun = async () => {
-    if (!running) return;
+  const finishRun = async (reachedGoal = false) => {
+    if (!running && !reachedGoal) return;
     if (watcher.current) {
       watcher.current.remove();
       watcher.current = null;
@@ -183,7 +186,7 @@ export default function CorridaScreen({ navigation }) {
 
       {mode==='Por meta' && !running ? <Panel>
         <Text style={{ color:C.text, fontSize:17, fontWeight:'900' }}>Escolha sua meta</Text>
-        <Text style={{ color:C.muted, fontSize:12, marginTop:5, marginBottom:15 }}>A corrida termina quando você alcançar sua distância.</Text>
+        <Text style={{ color:C.muted, fontSize:12, marginTop:5, marginBottom:15 }}>Ao atingir a distância escolhida, a corrida será finalizada automaticamente.</Text>
         <View style={{ flexDirection:'row', flexWrap:'wrap', justifyContent:'space-between' }}>{['1','2','3','4','5'].map(chip)}
           <TouchableOpacity onPress={()=>setCustomOpen(v=>!v)} style={{ width:'31%', padding:12, marginBottom:9, borderRadius:13, alignItems:'center', backgroundColor:customOpen?C.purple:'#211D2B', borderWidth:1, borderColor:customOpen?C.purple:'#373044' }}><Text style={{ color:'#fff', fontWeight:'900', fontSize:12 }}>Personalizada</Text></TouchableOpacity>
         </View>

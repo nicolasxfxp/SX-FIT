@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Linking } from 'react-native';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 const SXContext = createContext(null);
@@ -14,6 +15,15 @@ export function SXProvider({ children }) {
   useEffect(() => {
     if (!supabase) { setAuthLoading(false); return undefined; }
     let active = true;
+    const handleUrl = async url => {
+      try {
+        if (!url) return;
+        const code = new URL(url).searchParams.get('code');
+        if (code) await supabase.auth.exchangeCodeForSession(code);
+      } catch (_) {}
+    };
+    Linking.getInitialURL().then(handleUrl).catch(() => {});
+    const urlSubscription = Linking.addEventListener('url', event => handleUrl(event.url));
     supabase.auth.getSession()
       .then(({ data: result }) => { if (active) setSession(result.session); })
       .catch(() => { if (active) setSession(null); })
@@ -21,7 +31,7 @@ export function SXProvider({ children }) {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (active) setSession(nextSession);
     });
-    return () => { active = false; listener.subscription.unsubscribe(); };
+    return () => { active = false; listener.subscription.unsubscribe(); urlSubscription.remove(); };
   }, []);
 
   const userId = session?.user?.id || null;
@@ -75,7 +85,12 @@ export function SXProvider({ children }) {
   };
   const resetPassword = async email => {
     requireAuth();
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: 'sxfit://reset-password' });
+    if (error) throw error;
+  };
+  const updatePassword = async password => {
+    requireAuth();
+    const { error } = await supabase.auth.updateUser({ password });
     if (error) throw error;
   };
   const signOut = async () => {
@@ -103,7 +118,7 @@ export function SXProvider({ children }) {
 
   return <SXContext.Provider value={{
     ...data, user, session, authLoading, ready, authConfigured: isSupabaseConfigured,
-    signIn, signUp, resetPassword, signOut, updateUser, savePlan, completeWorkout, saveRun, resetProgress
+    signIn, signUp, resetPassword, updatePassword, signOut, updateUser, savePlan, completeWorkout, saveRun, resetProgress
   }}>{children}</SXContext.Provider>;
 }
 

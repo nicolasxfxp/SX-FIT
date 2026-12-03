@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "SX FIT",
+    "slug": "sx-fit",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#09090D"
+    },
+    "android": {
+      "package": "com.sxfit.app"
+    }
+  }
+}

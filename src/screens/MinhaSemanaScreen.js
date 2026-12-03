@@ -1,5 +1,5 @@
 import React from 'react';
-import {Text,ScrollView,View} from 'react-native';
+import {Text,ScrollView,View,TouchableOpacity} from 'react-native';
 import {Screen,Heading,Panel,Button} from '../components/UI';
 import {COLORS as C} from '../theme';
 import {useSX} from '../context/SXContext';
@@ -8,7 +8,13 @@ export default function MinhaSemanaScreen({navigation}){
  const {plan,completed}=useSX();
  const trainingDays=plan.filter(item=>item.type==='treino').length;
  return <Screen><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:20}}>
-  <Text style={{color:C.purple,fontSize:10,fontWeight:'900',letterSpacing:1.4,marginBottom:7}}>SX FIT / SUA ROTINA</Text>
+  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:15}}>
+   <TouchableOpacity onPress={()=>navigation.navigate('Home')} activeOpacity={0.8} style={{width:42,height:42,borderRadius:14,backgroundColor:'#171321',borderWidth:1,borderColor:'#493064',alignItems:'center',justifyContent:'center'}}>
+    <Text style={{color:C.purple,fontSize:25,fontWeight:'700'}}>‹</Text>
+   </TouchableOpacity>
+   <Text style={{color:C.purple,fontSize:10,fontWeight:'900',letterSpacing:1.2}}>SX FIT / SUA ROTINA</Text>
+   <View style={{width:42}}/>
+  </View>
   <Heading title="Minha semana" subtitle="Seu plano personalizado, organizado dia após dia."/>
   {plan.length>0?<Panel>
    <Text style={{color:C.text,fontSize:16,fontWeight:'900'}}>Seu planejamento</Text>

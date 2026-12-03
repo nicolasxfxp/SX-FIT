@@ -224,7 +224,7 @@ export default function CorridaScreen({ navigation }) {
           ref={mapRef}
           style={{ width:'100%', height:270 }}
           initialRegion={DEFAULT_REGION}
-          region={region}
+          region={region || DEFAULT_REGION}
           showsUserLocation={permission}
           followsUserLocation={running}
           showsMyLocationButton={permission}
@@ -261,7 +261,7 @@ export default function CorridaScreen({ navigation }) {
           <View><Text style={{ color:C.purple, fontSize:22, fontWeight:'900' }}>{summary.calories}</Text><Text style={{ color:C.muted, fontSize:9 }}>KCAL EST.</Text></View>
         </View>
         <Button title="COMPARTILHAR RESULTADO" onPress={shareRun}/>
-        <Button title="NOVA CORRIDA" secondary onPress={()=>{setDistance(0);distanceRef.current=0;pointsRef.current=[];setTrack([]);setSeconds(0);setSummary(null);setRegion(null);setPermission(false);}}/>
+        <Button title="NOVA CORRIDA" secondary onPress={()=>{setDistance(0);distanceRef.current=0;pointsRef.current=[];setTrack([]);setSeconds(0);setSummary(null);setRegion(DEFAULT_REGION);setPermission(false);}}/>
       </Panel> : null}
       <Text style={{ color:C.muted, fontSize:10, lineHeight:16, marginBottom:12 }}>A corrida usa GPS em primeiro plano. Mantenha a localização ativada e permita o acesso durante o uso. Calorias são uma estimativa geral (60 kcal/km), não uma medição corporal. O GPS pode variar em locais fechados ou com sinal fraco.</Text>
     </ScrollView>

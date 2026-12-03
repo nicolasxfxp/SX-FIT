@@ -1,6 +1,18 @@
 import React from 'react';
-import {Text} from 'react-native';
-import {Screen,Heading,Panel,Button} from '../components/UI';
+import {Text,View,ScrollView,TouchableOpacity,Alert} from 'react-native';
+import {Screen,Heading,Panel,Button,BottomNav} from '../components/UI';
 import {COLORS as C} from '../theme';
 import {useSX} from '../context/SXContext';
-export default function PerfilScreen({navigation}){const {user,resetProgress}=useSX();return <Screen><Heading title="Meu perfil" subtitle="Suas informações no SX FIT."/><Panel><Text style={{color:C.text,fontSize:22,fontWeight:'900'}}>{user.name}</Text><Text style={{color:C.muted,marginTop:6}}>{user.email||'E-mail não informado'}</Text></Panel><Button title="ZERAR MEU PROGRESSO" secondary onPress={resetProgress}/><Button title="SAIR DA CONTA" onPress={()=>navigation.replace('Login')}/></Screen>}
+export default function PerfilScreen({navigation}) {
+ const {user,resetProgress,completed}=useSX();
+ const menu=[['♙','Dados pessoais','Veja suas informações'],['▤','Meus treinos','Acesse sua rotina'],['⌁','Minha evolução','Acompanhe seus resultados'],['⚙','Configurações','Preferências do aplicativo'],['?','Ajuda e suporte','Fale com a equipe SX FIT']];
+ const open=(name)=>{if(name==='Meus treinos')navigation.navigate('MinhaSemana');else if(name==='Minha evolução')navigation.navigate('Evolucao');else if(name==='Dados pessoais')Alert.alert('Dados pessoais',user.email||'Nenhum e-mail cadastrado');else Alert.alert(name,'Esta opção estará disponível em uma próxima atualização.');};
+ return <Screen><ScrollView showsVerticalScrollIndicator={false}>
+  <Text style={{color:C.purple,fontSize:11,fontWeight:'900',letterSpacing:1.5,marginBottom:7}}>SX FIT / CONTA</Text><Heading title="Meu perfil" subtitle="Gerencie sua conta e acompanhe sua jornada."/>
+  <View style={{alignItems:'center',paddingVertical:18,backgroundColor:'#171321',borderRadius:20,borderWidth:1,borderColor:'#302044',marginBottom:15}}><View style={{width:78,height:78,borderRadius:39,backgroundColor:'#382052',borderWidth:2,borderColor:C.purple,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:35,color:'#D9B9FF'}}>♙</Text></View><Text style={{color:C.text,fontSize:20,fontWeight:'900',marginTop:11}}>{user.name||'Atleta'}</Text><Text style={{color:C.muted,fontSize:12,marginTop:4}}>{user.email||'Bem-vindo ao SX FIT'}</Text><Text style={{color:C.purple,fontSize:10,fontWeight:'900',letterSpacing:1,marginTop:10}}>ATLETA SX FIT</Text></View>
+  <View style={{flexDirection:'row',justifyContent:'space-between',marginBottom:16}}><Panel style={{width:'48%',alignItems:'center',marginBottom:0}}><Text style={{color:C.purple,fontSize:25,fontWeight:'900'}}>{completed.length}</Text><Text style={{color:C.muted,fontSize:10}}>TREINOS FEITOS</Text></Panel><Panel style={{width:'48%',alignItems:'center',marginBottom:0}}><Text style={{color:C.purple,fontSize:25,fontWeight:'900'}}>SX</Text><Text style={{color:C.muted,fontSize:10}}>SUA JORNADA</Text></Panel></View>
+  <Text style={{color:C.text,fontSize:16,fontWeight:'900',marginBottom:10}}>Minha conta</Text>
+  {menu.map(([ic,name,desc])=><TouchableOpacity key={name} onPress={()=>open(name)} style={{backgroundColor:'#15131E',borderRadius:15,borderWidth:1,borderColor:'#302044',padding:14,marginBottom:9,flexDirection:'row',alignItems:'center'}}><View style={{width:37,height:37,borderRadius:12,backgroundColor:'#29183D',alignItems:'center',justifyContent:'center',marginRight:12}}><Text style={{color:C.purple,fontSize:18}}>{ic}</Text></View><View style={{flex:1}}><Text style={{color:C.text,fontWeight:'800',fontSize:13}}>{name}</Text><Text style={{color:C.muted,fontSize:10,marginTop:3}}>{desc}</Text></View><Text style={{color:C.purple,fontSize:22}}>›</Text></TouchableOpacity>)}
+  <Button title="ZERAR MEU PROGRESSO" secondary onPress={()=>Alert.alert('Zerar progresso','Tem certeza que deseja zerar seus treinos concluídos?',[{text:'Cancelar',style:'cancel'},{text:'Zerar',style:'destructive',onPress:resetProgress}])}/><Button title="SAIR DA CONTA" onPress={()=>navigation.replace('Login')}/>
+ </ScrollView><BottomNav navigation={navigation} active="Perfil"/></Screen>;
+}

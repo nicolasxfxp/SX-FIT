@@ -5,7 +5,9 @@ import {COLORS as C} from '../theme';
 import {useSX} from '../context/SXContext';
 export default function HomeScreen({navigation}) {
  const {user,plan,completed}=useSX();
- const next=plan.find(x=>!completed.includes(x.id)&&x.type!=='descanso');
+ const weekdayIndex=(new Date().getDay()+6)%7;
+ const today=plan.find(x=>x.id==='day-'+weekdayIndex)||null;
+ const todayDone=today?completed.includes(today.id):false;
  return <Screen><ScrollView showsVerticalScrollIndicator={false}>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:20}}>
    <View><Text style={{color:C.text,fontSize:21,fontWeight:'900'}}>SX <Text style={{color:C.purple}}>FIT</Text></Text><Text style={{color:C.muted,fontSize:10,marginTop:3}}>SEU TREINO. SUA EVOLUÇÃO.</Text></View>
@@ -34,7 +36,15 @@ export default function HomeScreen({navigation}) {
    </View>
   </TouchableOpacity>
   <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:10}}><Text style={{color:C.text,fontSize:18,fontWeight:'900'}}>Seu treino de hoje</Text><TouchableOpacity onPress={()=>navigation.navigate('MinhaSemana')}><Text style={{color:C.purple,fontSize:12,fontWeight:'800'}}>Ver semana ›</Text></TouchableOpacity></View>
-  <Panel><Text style={{color:C.purple,fontSize:10,fontWeight:'900',letterSpacing:1}}>{next?'TREINO PROGRAMADO':'COMECE AGORA'}</Text><Text style={{color:C.text,fontSize:19,fontWeight:'900',marginTop:6}}>{next?next.name:'Monte sua rotina de treino'}</Text><Text style={{color:C.muted,fontSize:12,marginTop:5}}>{next?(next.exercises||[]).length+' exercícios • Academia ou casa':'Escolha seu objetivo e seus dias de treino.'}</Text><Button title={next?'COMEÇAR TREINO':'MONTAR MEU TREINO'} onPress={()=>navigation.navigate(next?'ExecutarTreino':'Treinos',next?{workout:next}:{})}/></Panel>
+  <Panel>
+   <Text style={{color:C.purple,fontSize:10,fontWeight:'900',letterSpacing:1}}>{!plan.length?'SUA ROTINA':today?.type==='descanso'?'DIA DE RECUPERAÇÃO':todayDone?'TREINO CONCLUÍDO':'TREINO DE HOJE'}</Text>
+   <Text style={{color:C.text,fontSize:19,fontWeight:'900',marginTop:6}}>{!plan.length?'Monte sua rotina de treino':today?.name||'Seu treino da semana'}</Text>
+   <Text style={{color:C.muted,fontSize:12,marginTop:5}}>{!plan.length?'Escolha seu objetivo e seus dias de treino.':today?.type==='descanso'?'Hoje é dia de descanso. Recupere suas energias!':(today?.exercises||[]).length+' exercícios • '+(today?.location||'Treino')+' • '+(today?.sets||'')+' séries'}</Text>
+   {today?.type==='treino'&&!todayDone?<Button title="COMEÇAR TREINO" onPress={()=>navigation.navigate('ExecutarTreino',{workout:today})}/>:null}
+   {!plan.length?<Button title="MONTAR MEU TREINO" onPress={()=>navigation.navigate('Treinos')}/>:null}
+   {todayDone?<Text style={{color:C.success,fontSize:12,fontWeight:'900',marginTop:12}}>✓ Parabéns! Você concluiu o treino de hoje.</Text>:null}
+   {plan.length>0?<Button title="VER MINHA SEMANA" secondary onPress={()=>navigation.navigate('MinhaSemana')}/>:null}
+  </Panel>
   <Text style={{color:C.text,fontSize:18,fontWeight:'900',marginBottom:10}}>Explore o SX FIT</Text>
   <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>
    {[['Treinos','▤','Monte sua rotina','Treinos'],['Corrida','➤','Supere sua meta','Corrida'],['SX IA','✦','Tire suas dúvidas','SXIA'],['Evolução','⌁','Veja seu progresso','Evolucao']].map(([name,ic,desc,route])=><TouchableOpacity key={route} onPress={()=>navigation.navigate(route)} style={{width:'48%',backgroundColor:'#15131E',borderColor:'#302044',borderWidth:1,borderRadius:17,padding:15,marginBottom:12}}><Text style={{fontSize:23,color:C.purple}}>{ic}</Text><Text style={{color:C.text,fontWeight:'900',fontSize:14,marginTop:9}}>{name}</Text><Text style={{color:C.muted,fontSize:11,marginTop:4}}>{desc}</Text></TouchableOpacity>)}

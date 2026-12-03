@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, View, Alert, ActivityIndicator } from 'react-native';
 import { Screen, Heading, Button, Logo, fieldStyle } from '../components/UI';
 import { useSX } from '../context/SXContext';
@@ -8,7 +8,9 @@ export default function LoginScreen({ navigation }) {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [loading, setLoading] = useState(false);
-  const { signIn, authConfigured } = useSX();
+  const { signIn, authConfigured, session, ready } = useSX();
+
+  useEffect(() => { if (session && ready) navigation.replace('Home'); }, [session, ready, navigation]);
 
   const enter = async () => {
     const normalized = email.trim().toLowerCase();
@@ -18,7 +20,6 @@ export default function LoginScreen({ navigation }) {
     setLoading(true);
     try {
       await signIn(normalized, senha);
-      navigation.replace('Home');
     } catch (error) {
       Alert.alert('Não foi possível entrar', error.message || 'Confira seus dados e tente novamente.');
     } finally { setLoading(false); }

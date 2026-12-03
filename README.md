@@ -36,6 +36,10 @@ O app pede permissão de localização em primeiro plano para registrar corridas
 
 O perfil `preview` em `eas.json` gera um APK instalável. O build só terá login real e mapa conectado depois que as credenciais e configurações externas forem preenchidas.
 
+## Verificações automáticas
+
+O GitHub Actions executa `expo-doctor` e gera um bundle Android para detectar incompatibilidades e erros de importação antes da apresentação.
+
 ## Dados
 
 Planos, corridas e histórico são armazenados localmente no aparelho, separados por ID de usuário. Eles não são sincronizados entre aparelhos nesta versão.

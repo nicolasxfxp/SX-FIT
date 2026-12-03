@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const SXContext = createContext(null);
 const KEY = '@sxfit:state:v1';
-const initial = { user: { name: 'Atleta', email: '' }, plan: [], completed: [] };
+const initial = { user: { name: 'Atleta', email: '' }, plan: [], completed: [], runs: [] };
 
 export function SXProvider({ children }) {
   const [data, setData] = useState(initial);
@@ -11,7 +11,10 @@ export function SXProvider({ children }) {
 
   useEffect(() => {
     AsyncStorage.getItem(KEY).then(raw => {
-      if (raw) setData({ ...initial, ...JSON.parse(raw) });
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setData({ ...initial, ...parsed, runs: Array.isArray(parsed.runs) ? parsed.runs : [] });
+      }
     }).catch(() => {}).finally(() => setReady(true));
   }, []);
 
@@ -25,10 +28,11 @@ export function SXProvider({ children }) {
     ...old,
     completed: old.completed.includes(id) ? old.completed : [...old.completed, id]
   }));
+  const saveRun = run => setData(old => ({ ...old, runs: [run, ...(old.runs || [])] }));
   const resetProgress = () => setData(old => ({ ...old, completed: [] }));
 
   return (
-    <SXContext.Provider value={{ ...data, ready, updateUser, savePlan, completeWorkout, resetProgress }}>
+    <SXContext.Provider value={{ ...data, ready, updateUser, savePlan, completeWorkout, saveRun, resetProgress }}>
       {children}
     </SXContext.Provider>
   );

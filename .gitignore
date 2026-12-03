@@ -1,0 +1,16 @@
+node_modules/
+.expo/
+dist/
+web-build/
+android/
+ios/
+.env
+.env.*
+!.env.example
+supabase/.env
+supabase/functions/.env
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision

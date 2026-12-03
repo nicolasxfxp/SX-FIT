@@ -10,6 +10,14 @@
     },
     "android": {
       "package": "com.sxfit.app"
-    }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Permita que o SX FIT acesse sua localização durante a corrida para mostrar sua posição e desenhar seu percurso no mapa."
+        }
+      ]
+    ]
   }
 }

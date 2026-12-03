@@ -1,11 +1,15 @@
 import React,{useState} from 'react';
-import {Text} from 'react-native';
-import {Screen,Heading,Panel,Button} from '../components/UI';
+import {Text,View,TouchableOpacity,ScrollView} from 'react-native';
+import {Screen,Heading,Button,Panel,BottomNav} from '../components/UI';
 import {COLORS as C} from '../theme';
-export default function CorridaScreen(){
- const [mode,setMode]=useState('Livre');const [running,setRunning]=useState(false);
- return <Screen><Heading title="Corrida" subtitle="Escolha como deseja correr hoje."/>
- <Panel><Text style={{color:C.text,fontWeight:'800',fontSize:18}}>Modo {mode}</Text><Text style={{color:C.muted,marginTop:8}}>Acompanhe seu treino de corrida e mantenha seu ritmo.</Text><Button title="MODO LIVRE" secondary onPress={()=>{setMode('Livre');setRunning(false)}}/><Button title="MODO POR META" secondary onPress={()=>{setMode('Por meta');setRunning(false)}}/></Panel>
- <Panel><Text style={{color:C.purple,fontSize:34,fontWeight:'900'}}>0,00 km</Text><Text style={{color:C.muted}}>Distância demonstrativa</Text><Button title={running?'FINALIZAR':'INICIAR CORRIDA'} onPress={()=>setRunning(!running)}/></Panel>
- <Text style={{color:C.muted,fontSize:12}}>GPS, mapa e métricas em tempo real serão integrados na próxima etapa.</Text></Screen>;
+export default function CorridaScreen({navigation}) {
+ const [mode,setMode]=useState('Por meta'),[goal,setGoal]=useState('3 km'),[running,setRunning]=useState(false);
+ const chip=(v)=><TouchableOpacity key={v} onPress={()=>setGoal(v)} style={{width:'31%',padding:12,marginBottom:9,borderRadius:12,alignItems:'center',backgroundColor:goal===v?C.purple:'#211D2B',borderWidth:1,borderColor:goal===v?C.purple:'#373044'}}><Text style={{color:'#fff',fontWeight:'900',fontSize:12}}>{v}</Text></TouchableOpacity>;
+ return <Screen><ScrollView showsVerticalScrollIndicator={false}>
+  <Text style={{color:C.purple,fontSize:11,fontWeight:'900',letterSpacing:1.5,marginBottom:7}}>SX FIT / PERFORMANCE</Text><Heading title="Corrida" subtitle="Cada passo leva você mais longe."/>
+  <View style={{flexDirection:'row',backgroundColor:'#17141F',borderRadius:25,padding:4,marginBottom:19}}>{['Por meta','Modo livre'].map(x=><TouchableOpacity key={x} onPress={()=>{setMode(x);setRunning(false)}} style={{flex:1,backgroundColor:mode===x?C.purple:'transparent',padding:12,borderRadius:22,alignItems:'center'}}><Text style={{color:'#fff',fontWeight:'900',fontSize:12}}>{x}</Text></TouchableOpacity>)}</View>
+  {mode==='Por meta'?<Panel><Text style={{color:C.text,fontSize:17,fontWeight:'900'}}>Escolha sua meta</Text><Text style={{color:C.muted,fontSize:12,marginTop:5,marginBottom:15}}>Qual distância você quer alcançar?</Text><View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>{['1 km','2 km','3 km','4 km','5 km','Personalizada'].map(chip)}</View></Panel>:<Panel><Text style={{color:C.text,fontSize:17,fontWeight:'900'}}>Modo livre</Text><Text style={{color:C.muted,fontSize:12,marginTop:6}}>Corra no seu ritmo e encerre quando quiser.</Text></Panel>}
+  <View style={{backgroundColor:'#171222',borderRadius:20,padding:20,borderWidth:1,borderColor:'#392451',alignItems:'center',marginBottom:14}}><Text style={{color:C.muted,fontSize:11,fontWeight:'800',letterSpacing:1}}>DISTÂNCIA</Text><Text style={{color:'#fff',fontSize:43,fontWeight:'900',marginTop:4}}>0,00 <Text style={{fontSize:17,color:C.purple}}>km</Text></Text><View style={{flexDirection:'row',justifyContent:'space-around',width:'100%',marginTop:16}}><View style={{alignItems:'center'}}><Text style={{color:C.purple,fontWeight:'900',fontSize:19}}>00:00</Text><Text style={{color:C.muted,fontSize:10}}>TEMPO</Text></View><View style={{alignItems:'center'}}><Text style={{color:C.purple,fontWeight:'900',fontSize:19}}>0</Text><Text style={{color:C.muted,fontSize:10}}>CALORIAS</Text></View></View><Button title={running?'FINALIZAR CORRIDA':'COMEÇAR'} onPress={()=>setRunning(!running)}/></View>
+  <Text style={{color:C.muted,fontSize:11,lineHeight:17}}>A medição real de distância, ritmo e calorias depende da integração com GPS.</Text>
+ </ScrollView><BottomNav navigation={navigation} active="Corrida"/></Screen>;
 }

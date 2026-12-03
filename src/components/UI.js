@@ -7,7 +7,7 @@ export function Button({title,onPress,secondary=false}) { return <TouchableOpaci
 export function Panel({children,style}) { return <View style={[s.panel,style]}>{children}</View>; }
 export function Logo({tagline=true,size=42}) { return <View style={s.logoWrap}><Text style={[s.logo,{fontSize:size}]}>S<Text style={s.logoX}>X</Text></Text><Text style={[s.logoFit,{fontSize:size*.38}]}>F I T</Text>{tagline?<Text style={s.tagline}>TREINE • EVOLUA • CONQUISTE</Text>:null}</View>; }
 export function BottomNav({navigation,active}) {
- const items=[['Home','⌂','Início'],['Treinos','▤','Treinos'],['Corrida','➤','Corrida'],['Evolucao','⌁','Evolução'],['Perfil','◉','Perfil']];
+ const items=[['Home','⌂','Início'],['Treinos','▤','Treinos'],['SXIA','✦','SX IA'],['Corrida','➤','Corrida'],['Perfil','◉','Perfil']];
  return <View style={s.nav}>{items.map(([route,ic,label])=><TouchableOpacity key={route} onPress={()=>navigation.navigate(route)} style={s.navItem}><Text style={[s.navIcon,{color:active===route?C.purple:'#777383'}]}>{ic}</Text><Text style={[s.navLabel,{color:active===route?C.purple:'#777383'}]}>{label}</Text>{active===route?<View style={s.navDot}/>:null}</TouchableOpacity>)}</View>;
 }
 export const styles=s;

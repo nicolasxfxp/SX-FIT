@@ -1,0 +1,4 @@
+project_id = "sx-fit"
+
+[functions.sx-ia-chat]
+verify_jwt = true

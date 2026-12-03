@@ -12,9 +12,26 @@ export default function HomeScreen({navigation}) {
    <TouchableOpacity onPress={()=>navigation.navigate('Perfil')} style={{width:43,height:43,borderRadius:22,backgroundColor:'#28183D',borderWidth:1,borderColor:C.purple,alignItems:'center',justifyContent:'center'}}><Text style={{color:C.purple,fontSize:20}}>◉</Text></TouchableOpacity>
   </View>
   <Text style={{color:C.muted,fontSize:12}}>OLÁ, ATLETA 👋</Text><Text style={{color:C.text,fontSize:25,fontWeight:'900',marginTop:4,marginBottom:17}}>{user.name||'Vamos evoluir hoje?'}</Text>
-  <TouchableOpacity onPress={()=>navigation.navigate('SXIA')} style={{backgroundColor:'#24133B',borderRadius:20,padding:18,marginBottom:17,borderWidth:1,borderColor:'#6335A0'}}>
-   <Text style={{color:'#CDAAFF',fontSize:10,fontWeight:'900',letterSpacing:1}}>SUA ASSISTENTE INTELIGENTE</Text><Text style={{color:'#fff',fontSize:21,fontWeight:'900',marginTop:8}}>Olá! Vamos evoluir hoje?</Text><Text style={{color:'#C5B7D8',fontSize:12,marginTop:5}}>Treinos e alimentação com a SX IA.</Text>
-   <View style={{alignSelf:'flex-start',backgroundColor:C.purple,borderRadius:20,paddingVertical:9,paddingHorizontal:15,marginTop:13}}><Text style={{color:'#fff',fontWeight:'900',fontSize:11}}>FALAR COM A SX IA ›</Text></View>
+  <TouchableOpacity activeOpacity={0.9} onPress={()=>navigation.navigate('SXIA')} style={{backgroundColor:'#1B102B',borderRadius:24,padding:18,marginBottom:20,borderWidth:1.5,borderColor:'#8B45E8',overflow:'hidden',shadowColor:'#9B5CFF',shadowOpacity:0.32,shadowRadius:18,shadowOffset:{width:0,height:5},elevation:8}}>
+   <View style={{position:'absolute',right:-25,top:-34,width:155,height:155,borderRadius:78,backgroundColor:'#35145A',opacity:0.72}}/>
+   <View style={{flexDirection:'row',alignItems:'center',marginBottom:15}}>
+    <View style={{width:52,height:52,borderRadius:17,backgroundColor:'#351653',borderWidth:1.5,borderColor:'#A66AFF',alignItems:'center',justifyContent:'center',marginRight:12}}>
+     <Text style={{fontSize:29,color:'#C99BFF',fontWeight:'900'}}>✦</Text>
+    </View>
+    <View style={{flex:1}}>
+     <Text style={{color:'#FFFFFF',fontSize:23,fontWeight:'900',letterSpacing:0.6}}>SX <Text style={{color:'#B66BFF'}}>IA</Text></Text>
+     <Text style={{color:'#A9E9BC',fontSize:10,fontWeight:'800',marginTop:3}}>●  SUA ASSISTENTE FITNESS</Text>
+    </View>
+    <View style={{backgroundColor:'#302044',paddingHorizontal:10,paddingVertical:6,borderRadius:20,borderWidth:1,borderColor:'#7542A6'}}><Text style={{color:'#D9B9FF',fontSize:9,fontWeight:'900'}}>INTELIGENTE</Text></View>
+   </View>
+   <Text style={{color:'#FFFFFF',fontSize:21,fontWeight:'900',lineHeight:27}}>Sua evolução começa com uma conversa.</Text>
+   <Text style={{color:'#C8B8D9',fontSize:12,lineHeight:19,marginTop:7}}>Peça ajuda com seus treinos, exercícios e alimentação. A SX IA acompanha sua jornada.</Text>
+   <View style={{flexDirection:'row',flexWrap:'wrap',marginTop:13,marginBottom:15}}>
+    {['TREINOS','ALIMENTAÇÃO','DICAS FITNESS'].map(label=><View key={label} style={{backgroundColor:'#2B1940',borderRadius:20,paddingHorizontal:10,paddingVertical:6,marginRight:6,marginBottom:5}}><Text style={{color:'#D7B7FF',fontSize:9,fontWeight:'900'}}>{label}</Text></View>)}
+   </View>
+   <View style={{backgroundColor:'#9B5CFF',borderRadius:30,paddingVertical:13,alignItems:'center',flexDirection:'row',justifyContent:'center'}}>
+    <Text style={{color:'#FFFFFF',fontSize:12,fontWeight:'900',letterSpacing:0.5}}>CONVERSAR COM A SX IA</Text><Text style={{color:'#FFFFFF',fontSize:17,fontWeight:'900',marginLeft:8}}>›</Text>
+   </View>
   </TouchableOpacity>
   <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:10}}><Text style={{color:C.text,fontSize:18,fontWeight:'900'}}>Seu treino de hoje</Text><TouchableOpacity onPress={()=>navigation.navigate('MinhaSemana')}><Text style={{color:C.purple,fontSize:12,fontWeight:'800'}}>Ver semana ›</Text></TouchableOpacity></View>
   <Panel><Text style={{color:C.purple,fontSize:10,fontWeight:'900',letterSpacing:1}}>{next?'TREINO PROGRAMADO':'COMECE AGORA'}</Text><Text style={{color:C.text,fontSize:19,fontWeight:'900',marginTop:6}}>{next?next.name:'Monte sua rotina de treino'}</Text><Text style={{color:C.muted,fontSize:12,marginTop:5}}>{next?(next.exercises||[]).length+' exercícios • Academia ou casa':'Escolha seu objetivo e seus dias de treino.'}</Text><Button title={next?'COMEÇAR TREINO':'MONTAR MEU TREINO'} onPress={()=>navigation.navigate(next?'ExecutarTreino':'Treinos',next?{workout:next}:{})}/></Panel>

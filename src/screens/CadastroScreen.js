@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {Text,TextInput,TouchableOpacity,KeyboardAvoidingView,Platform,ScrollView,Alert,ActivityIndicator} from 'react-native';
 import {Screen,Heading,Button,Logo,fieldStyle} from '../components/UI';
 import {COLORS as C} from '../theme';
@@ -6,7 +6,8 @@ import {useSX} from '../context/SXContext';
 
 export default function CadastroScreen({navigation}){
  const [nome,setNome]=useState(''),[email,setEmail]=useState(''),[senha,setSenha]=useState(''),[confirmar,setConfirmar]=useState(''),[loading,setLoading]=useState(false);
- const {signUp,authConfigured}=useSX();
+ const {signUp,authConfigured,session,ready}=useSX();
+ useEffect(()=>{if(session&&ready)navigation.replace('Home');},[session,ready,navigation]);
  const register=async()=>{
   const cleanName=nome.trim(),cleanEmail=email.trim().toLowerCase();
   if(cleanName.length<2)return Alert.alert('Nome inválido','Digite seu nome.');
@@ -17,7 +18,7 @@ export default function CadastroScreen({navigation}){
   setLoading(true);
   try{
    const result=await signUp(cleanName,cleanEmail,senha);
-   if(result.session)navigation.replace('Home');
+   if(result.session){}
    else Alert.alert('Confirme seu e-mail','Enviamos um link de confirmação. Confirme seu endereço para depois entrar no SX FIT.',[{text:'Entendi',onPress:()=>navigation.replace('Login')}]);
   }catch(error){Alert.alert('Não foi possível criar a conta',error.message||'Tente novamente.');}
   finally{setLoading(false);}

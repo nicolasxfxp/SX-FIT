@@ -23,6 +23,10 @@ No painel do Supabase:
 - Configure a confirmação de e-mail conforme a necessidade da apresentação.
 - Em Authentication → URL Configuration, adicione `sxfit://reset-password` à lista de Redirect URLs.
 
+## SX IA (OpenAI)
+
+A conversa chama a Edge Function `sx-ia-chat`, que exige JWT de usuário autenticado. A chave OpenAI fica somente nos secrets do Supabase, nunca no aplicativo. Faça o deploy da função pelo Supabase CLI (`supabase functions deploy sx-ia-chat`) e cadastre `OPENAI_API_KEY` em Supabase Dashboard → Edge Functions → Secrets. O uso da API pode gerar cobrança na conta OpenAI.
+
 ## Mapa e localização
 
 O app pede permissão de localização em primeiro plano para registrar corridas. Para o mapa Android no APK, crie uma chave do Google Maps, habilite Maps SDK for Android e restrinja a chave ao pacote `com.sxfit.app` e ao certificado de assinatura do app. Configure `GOOGLE_MAPS_API_KEY` no ambiente usado para gerar o APK. Não publique uma chave irrestrita.

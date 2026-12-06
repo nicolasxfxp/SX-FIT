@@ -5,10 +5,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
-
-if (!isSupabaseConfigured) {
-  console.warn('SX FIT: Supabase não configurado. O app poderá ser apresentado em modo demonstração.');
+if (!supabaseUrl || !supabaseAnonKey) {
+  console.warn('SX FIT: configure EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY no arquivo .env');
 }
 
 export const supabase = createClient(

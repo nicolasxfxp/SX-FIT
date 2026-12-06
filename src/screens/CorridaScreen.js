@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Share, Text, TextInput, TouchableOpacity, View, ScrollView } from 'react-native';
-import MapView, { Marker, Polyline } from 'react-native-maps';
+import { Alert, Share, Text, TextInput, TouchableOpacity, View, ScrollView, Platform } from 'react-native';
+import MapView, { Marker, Polyline, UrlTile } from 'react-native-maps';
 import * as Location from 'expo-location';
 import { Screen, Heading, Button, Panel, BottomNav } from '../components/UI';
 import { COLORS as C } from '../theme';
@@ -224,7 +224,8 @@ export default function CorridaScreen({ navigation }) {
           ref={mapRef}
           style={{ width:'100%', height:270 }}
           initialRegion={DEFAULT_REGION}
-          region={region}
+          region={region || DEFAULT_REGION}
+          mapType={Platform.OS === 'android' ? 'none' : 'standard'}
           showsUserLocation={permission}
           followsUserLocation={running}
           showsMyLocationButton={permission}
@@ -233,10 +234,12 @@ export default function CorridaScreen({ navigation }) {
             if (region && permission) mapRef.current?.animateToRegion(region, 500);
           }}
         >
+          <UrlTile urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maximumZ={19} zIndex={-1} />
           {track.length>1 ? <Polyline coordinates={track} strokeColor="#A855F7" strokeWidth={5}/> : null}
           {track.length>0 ? <Marker coordinate={track[0]} title="Início da corrida" pinColor="#42D392"/> : null}
           {track.length>1 && !running ? <Marker coordinate={track[track.length-1]} title="Fim da corrida" pinColor="#A855F7"/> : null}
         </MapView>
+        <Text style={{color:'#8F899B',fontSize:9,textAlign:'right',paddingHorizontal:9,paddingTop:4}}>© OpenStreetMap contributors</Text>
         <View style={{ padding:18, alignItems:'center' }}>
           <Text style={{ color:C.muted, fontSize:10, fontWeight:'900', letterSpacing:1 }}>DISTÂNCIA PERCORRIDA</Text>
           <Text style={{ color:'#fff', fontSize:43, fontWeight:'900', marginTop:3 }}>{kmText(distance)} <Text style={{ fontSize:17, color:C.purple }}>km</Text></Text>

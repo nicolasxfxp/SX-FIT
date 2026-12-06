@@ -1,11 +1,11 @@
 import React, { useEffect } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { COLORS as C } from '../theme';
-import { supabase } from '../lib/supabase';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useSX } from '../context/SXContext';
 
 export default function SplashScreen({ navigation }) {
-  const { updateUser, ready } = useSX();
+  const { updateUser, ready, user } = useSX();
 
   useEffect(() => {
     if (!ready) return undefined;
@@ -13,16 +13,22 @@ export default function SplashScreen({ navigation }) {
 
     const abrirApp = async () => {
       try {
+        if (!isSupabaseConfigured) {
+          if (user?.email) navigation.replace('Home');
+          else navigation.replace('Login');
+          return;
+        }
+
         const { data, error } = await supabase.auth.getSession();
         if (error) throw error;
         if (!active) return;
 
-        const user = data.session?.user;
-        if (user) {
-          const email = user.email || '';
+        const currentUser = data.session?.user;
+        if (currentUser) {
+          const email = currentUser.email || '';
           updateUser({
             email,
-            name: user.user_metadata?.full_name || email.split('@')[0] || 'Atleta'
+            name: currentUser.user_metadata?.full_name || email.split('@')[0] || 'Atleta'
           });
           navigation.replace('Home');
         } else {
@@ -34,12 +40,12 @@ export default function SplashScreen({ navigation }) {
       }
     };
 
-    const timer = setTimeout(abrirApp, 700);
+    const timer = setTimeout(abrirApp, 650);
     return () => {
       active = false;
       clearTimeout(timer);
     };
-  }, [navigation, ready, updateUser]);
+  }, [navigation, ready, updateUser, user?.email]);
 
   return (
     <View style={{ flex: 1, backgroundColor: C.background, alignItems: 'center', justifyContent: 'center' }}>

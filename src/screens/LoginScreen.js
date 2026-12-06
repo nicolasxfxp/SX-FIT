@@ -1,13 +1,32 @@
 import React, { useState } from 'react';
-import { Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, View, Alert } from 'react-native';
 import { Screen, Heading, Button, Logo, fieldStyle } from '../components/UI';
 import { useSX } from '../context/SXContext';
 import { COLORS as C } from '../theme';
+import { supabase } from '../lib/supabase';
 
 export default function LoginScreen({ navigation }) {
   const [email,setEmail]=useState('');
   const [senha,setSenha]=useState('');
+  const [loading,setLoading]=useState(false);
   const { updateUser }=useSX();
+
+  const entrar = async () => {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail || !senha) return Alert.alert('SX FIT','Preencha seu e-mail e sua senha.');
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password: senha });
+      if (error) throw error;
+      updateUser({ email: data.user.email || normalizedEmail, name: data.user.user_metadata?.full_name || normalizedEmail.split('@')[0] || 'Atleta' });
+      navigation.replace('Home');
+    } catch (error) {
+      Alert.alert('Não foi possível entrar', error.message || 'Verifique seus dados e tente novamente.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return <Screen>
     <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1}}>
       <ScrollView contentContainerStyle={{flexGrow:1,justifyContent:'center'}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -15,12 +34,12 @@ export default function LoginScreen({ navigation }) {
         <View style={{marginBottom:25}}>
           <Heading title="Bem-vindo de volta" subtitle="Faça login para continuar sua evolução."/>
         </View>
-        <TextInput value={email} onChangeText={setEmail} placeholder="✉  Seu e-mail" placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" style={fieldStyle}/>
+        <TextInput value={email} onChangeText={setEmail} placeholder="✉  Seu e-mail" placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" autoCorrect={false} style={fieldStyle}/>
         <TextInput value={senha} onChangeText={setSenha} placeholder="♙  Sua senha" placeholderTextColor={C.muted} secureTextEntry style={fieldStyle}/>
         <TouchableOpacity onPress={()=>navigation.navigate('EsqueceuSenha')} style={{alignSelf:'flex-end',paddingVertical:8}}>
           <Text style={{color:C.purple,fontWeight:'700'}}>Esqueceu sua senha?</Text>
         </TouchableOpacity>
-        <Button title="ENTRAR" onPress={()=>{updateUser({email,name:email.split('@')[0]||'Atleta'});navigation.replace('Home')}}/>
+        <Button title={loading ? "ENTRANDO..." : "ENTRAR"} onPress={entrar} />
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',marginVertical:19}}>
           <View style={{height:1,backgroundColor:'#373044',flex:1}}/><Text style={{color:C.muted,marginHorizontal:14}}>ou</Text><View style={{height:1,backgroundColor:'#373044',flex:1}}/>
         </View>

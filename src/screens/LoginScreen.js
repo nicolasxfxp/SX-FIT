@@ -3,7 +3,7 @@ import { Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Scro
 import { Screen, Heading, Button, Logo, fieldStyle } from '../components/UI';
 import { useSX } from '../context/SXContext';
 import { COLORS as C } from '../theme';
-import { supabase } from '../lib/supabase';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export default function LoginScreen({ navigation }) {
   const [email,setEmail]=useState('');
@@ -14,6 +14,9 @@ export default function LoginScreen({ navigation }) {
   const entrar = async () => {
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail || !senha) return Alert.alert('SX FIT','Preencha seu e-mail e sua senha.');
+    if (!isSupabaseConfigured) {
+      return Alert.alert('Modo demonstração','Para usar login com conta real, configure o Supabase. Para apresentar o aplicativo, use o botão “ENTRAR NA DEMONSTRAÇÃO”.');
+    }
     setLoading(true);
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password: senha });
@@ -25,6 +28,11 @@ export default function LoginScreen({ navigation }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const entrarDemo = () => {
+    updateUser({ name: 'Atleta Demonstração', email: 'demo@sxfit.app' });
+    navigation.replace('Home');
   };
 
   return <Screen>
@@ -40,6 +48,12 @@ export default function LoginScreen({ navigation }) {
           <Text style={{color:C.purple,fontWeight:'700'}}>Esqueceu sua senha?</Text>
         </TouchableOpacity>
         <Button title={loading ? "ENTRANDO..." : "ENTRAR"} onPress={entrar} />
+        {!isSupabaseConfigured ? <>
+          <View style={{backgroundColor:'#21162F',borderWidth:1,borderColor:'#7043A0',borderRadius:14,padding:12,marginTop:14}}>
+            <Text style={{color:'#D8C0F5',fontSize:11,textAlign:'center',lineHeight:17}}>VERSÃO DE APRESENTAÇÃO • acesso demonstrativo sem cadastro</Text>
+          </View>
+          <Button title="ENTRAR NA DEMONSTRAÇÃO" secondary onPress={entrarDemo}/>
+        </> : null}
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',marginVertical:19}}>
           <View style={{height:1,backgroundColor:'#373044',flex:1}}/><Text style={{color:C.muted,marginHorizontal:14}}>ou</Text><View style={{height:1,backgroundColor:'#373044',flex:1}}/>
         </View>
